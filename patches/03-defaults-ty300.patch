@@ -1,6 +1,9 @@
+diff --git a/release/src/router/shared/defaults.c b/release/src/router/shared/defaults.c
+index 671d29a..6cca5f8 100644
 --- a/release/src/router/shared/defaults.c
 +++ b/release/src/router/shared/defaults.c
-@@ -5920,6 +5920,16 @@
+@@ -5919,6 +5919,15 @@ struct nvram_tuple router_defaults[] = {
+ 	{ "XWRkey", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
  #elif defined(TY6201_RTK) || defined(TY6201_BCM)
  	{ "ty6201key", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
 +#elif defined(TY300)
@@ -12,6 +15,6 @@
 +	{ "wl1_nband", "1", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
 +	{ "wl1_11ax", "1", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
 +	{ "wl1_bw_160", "0", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
-+	/* TODO_FROM_DUMP: fill wan_ifname / lan_ifnames after port-by-port link test */
  #elif defined(TY6202)
  	{ "ty6202key", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
+ #elif defined(SWRT360V6)

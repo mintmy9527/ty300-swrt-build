@@ -1,15 +1,24 @@
+diff --git a/release/src/router/shared/model.c b/release/src/router/shared/model.c
+index 2065484..5bb1fde 100644
+--- a/release/src/router/shared/model.c
++++ b/release/src/router/shared/model.c
+@@ -381,6 +381,7 @@ static const struct model_s modelname_list[] = {
+ 	{ "K3C", 		SWRT_MODEL_K3C },
+ 	{ "TY6201_RTK", SWRT_MODEL_TY6201_RTK },
+ 	{ "TY6201_BCM", SWRT_MODEL_TY6201_BCM },
++	{ "TY300", SWRT_MODEL_TY300 },
+ 	{ "TY6202", 	SWRT_MODEL_TY6202 },
+ 	{ "RAX120", 	SWRT_MODEL_RAX120 },
+ 	{ "DIR868L", 	SWRT_MODEL_DIR868L },
+diff --git a/release/src/router/shared/model.h b/release/src/router/shared/model.h
+index c58e558..8378c3e 100644
 --- a/release/src/router/shared/model.h
 +++ b/release/src/router/shared/model.h
-@@ -231,6 +231,7 @@
+@@ -231,6 +231,7 @@ enum {
+ 	SWRT_MODEL_K3C,
  	SWRT_MODEL_TY6201_RTK,
  	SWRT_MODEL_TY6201_BCM,
 +	SWRT_MODEL_TY300,
- 	SWRT_MODEL_RAX200,
- 	SWRT_MODEL_TY6201PRO,
---- a/release/src/router/shared/model.c
-+++ b/release/src/router/shared/model.c
-@@ -381,6 +381,7 @@
- 	{ "TY6201_RTK", SWRT_MODEL_TY6201_RTK },
- 	{ "TY6201_BCM", SWRT_MODEL_TY6201_BCM },
-+	{ "TY300",      SWRT_MODEL_TY300 },
- 	{ "TY6201PRO", 	SWRT_MODEL_TY6201PRO },
+ 	SWRT_MODEL_RAX120,
+ 	SWRT_MODEL_DIR868L,
+ 	SWRT_MODEL_R6300V2,
