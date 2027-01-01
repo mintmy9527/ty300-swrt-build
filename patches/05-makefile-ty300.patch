@@ -7,7 +7,7 @@ index de1d8d6..3684ffa 100644
  	$(MAKE) bin
  
 +TY300 ty300:
-+	$(call save_src_config, $@)
++	$(call save_src_config, $@,_CFG)
 +ifeq ($(HND_ROUTER),y)
 +ifeq ($(or $(HND_ROUTER_AX_675X),$(HND_ROUTER_AX)),y)
 +	@echo "Copy router-sysdep.$(lowercase_B) content"
@@ -18,5 +18,5 @@ index de1d8d6..3684ffa 100644
 +	$(MAKE) bin
 +
  Bluecave bluecave:
- 	$(call save_src_config, $@)
+ 	$(call save_src_config, $@,_CFG)
  	$(MAKE) bin
