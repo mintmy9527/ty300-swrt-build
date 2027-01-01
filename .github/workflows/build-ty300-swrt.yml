@@ -78,10 +78,19 @@ jobs:
         if: ${{ github.event.inputs.run_make == 'true' }}
         run: |
           set -o pipefail
+          git config --global user.name "SWRT Builder"
+          git config --global user.email "builder@swrt.local"
           export PATH="/opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin:/opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.24-binutils-2.25/usr/bin:/opt/toolchains/hndtools-armeabi-2013.11/bin:$PATH"
           cd "$SRC_DIR/release/src-rt-5.02axhnd.675x"
+          # Ensure Clash TPROXY / Socket Match / TUN are enabled in 96750GW kernel defconfig
+          for cfg in $(find kernel/linux-4.1/arch/arm -name '*63178*defconfig*' -o -name '*6750*defconfig*' 2>/dev/null); do
+            echo "[INFO] Appending Clash TPROXY/SocketMatch/TUN config to $cfg"
+            cat "$GITHUB_WORKSPACE/patches/05-kernel-netfilter-tproxy-tun.config.fragment" >> "$cfg"
+          done
           make TY300 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/make_ty300.log"
-          find "$SRC_DIR/release/src-rt-5.02axhnd.675x/image" -type f \( -name '*.w' -o -name '*.trx' -o -name '*.pkgtb' \) -exec cp -v {} "$GITHUB_WORKSPACE/artifacts/" \; || true
+          # Record built TPROXY / Socket Match / TUN modules
+          find "$SRC_DIR/release/src-rt-5.02axhnd.675x" -name 'xt_TPROXY.ko' -o -name 'xt_socket.ko' -o -name 'tun.ko' -o -name 'wl.ko' 2>/dev/null | tee "$GITHUB_WORKSPACE/artifacts/built_key_modules.txt"
+          find "$SRC_DIR/release/src-rt-5.02axhnd.675x/image" "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW" "$SRC_DIR/release/image" -maxdepth 2 -type f \( -name '*.w' -o -name '*.trx' -o -name '*.pkgtb' \) -exec cp -v {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true
 
       - name: Upload pre-flight logs and firmware artifacts
         if: always()
