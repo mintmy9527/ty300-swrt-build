@@ -51,6 +51,11 @@ if [ ! -e "release/src-rt-5.02axhnd.675x/router-sysdep.ty300" ] && [ -d "release
   cp -a "release/src-rt-5.02axhnd.675x/router-sysdep.rt-ax58u" "release/src-rt-5.02axhnd.675x/router-sysdep.ty300"
   echo "  -> initialized router-sysdep.ty300 from router-sysdep.rt-ax58u"
 fi
+if [ ! -e "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300" ] && [ -f "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.RT-AX58U" ]; then
+  cp -a "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.RT-AX58U" "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300"
+  sed -i 's/^BRCM_BOARD_ID=.*/BRCM_BOARD_ID="96750REF4"/' "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300"
+  echo "  -> initialized targets/96750GW/96750GW.TY300 (BRCM_BOARD_ID=96750REF4)"
+fi
 for p in "$ROOT_DIR/patches/"*.patch; do
   echo "  -> applying $(basename "$p")"
   git apply --check "$p" && git apply "$p" || echo "  [WARN] Patch $(basename "$p") already applied or needs manual rebase"
