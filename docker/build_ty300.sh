@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build script for SCTY TY-300 SWRT firmware (x86_64 Linux host / container)
+# Usage: ./docker/build_ty300.sh [--allow-todo-dryrun]
+
+ALLOW_DRYRUN="${1:-}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+SRC_DIR="${SRC_DIR:-/workspace/asuswrt-bcm}"
+BRANCH="${SWRT_BRANCH:-master}"
+
+if [ "$(uname -m)" != "x86_64" ]; then
+  echo "[ERROR] Broadcom HND 5.02axhnd prebuilt toolchains require x86_64 Linux."
+  echo "        Current arch: $(uname -m). Run inside Docker (--platform=linux/amd64) or GitHub Actions."
+  exit 1
+fi
+
+if grep -rn "TODO_FROM_DUMP" "$ROOT_DIR/patches/" >/dev/null 2>&1; then
+  echo "[WARN] Unresolved TODO_FROM_DUMP placeholders detected in patches/:"
+  grep -rn "TODO_FROM_DUMP" "$ROOT_DIR/patches/" || true
+  if [ "$ALLOW_DRYRUN" != "--allow-todo-dryrun" ]; then
+    echo "[ABORT] Refusing to build a flashable image with unresolved hardware placeholders."
+    echo "        Run scripts/backfill_from_dump.py first, or pass --allow-todo-dryrun for compile-only testing."
+    exit 2
+  fi
+fi
+
+if [ ! -d "$SRC_DIR/.git" ]; then
+  echo "[1/5] Cloning SWRT-dev/asuswrt-bcm (branch: $BRANCH)..."
+  git clone --depth=1 -b "$BRANCH" https://github.com/SWRT-dev/asuswrt-bcm.git "$SRC_DIR"
+fi
+
+echo "[2/5] Pre-flight check: verifying BCM43217 support in Broadcom impl69 wl prebuilt binaries..."
+WL_DIR="$SRC_DIR/release/src-rt-5.02axhnd.675x/bcmdrivers/broadcom/net/wl/impl69"
+if [ -d "$WL_DIR" ]; then
+  if strings $(find "$WL_DIR" -name 'wl*.o' -o -name 'wl*.ko' 2>/dev/null) 2>/dev/null | grep -qiE '43217|43a9|a8db'; then
+    echo "[OK] Found BCM43217 reference in impl69 wl binaries."
+  else
+    echo "[CRITICAL] BCM43217 (43217/43a9/a8db) NOT detected in SWRT impl69 prebuilt wl blobs!"
+    echo "           2.4G Wi-Fi will NOT work unless wl.ko is sourced from stock TY-300 V1.0.1 or Archer AX10 v1 GPL."
+    if [ "$ALLOW_DRYRUN" != "--allow-todo-dryrun" ]; then
+      exit 3
+    fi
+  fi
+fi
+
+echo "[3/5] Creating router-sysdep.ty300 and applying TY-300 patches..."
+cd "$SRC_DIR"
+if [ ! -e "release/src-rt-5.02axhnd.675x/router-sysdep.ty300" ] && [ -d "release/src-rt-5.02axhnd.675x/router-sysdep.rt-ax58u" ]; then
+  cp -a "release/src-rt-5.02axhnd.675x/router-sysdep.rt-ax58u" "release/src-rt-5.02axhnd.675x/router-sysdep.ty300"
+  echo "  -> initialized router-sysdep.ty300 from router-sysdep.rt-ax58u"
+fi
+for p in "$ROOT_DIR/patches/"*.patch; do
+  echo "  -> applying $(basename "$p")"
+  git apply --check "$p" && git apply "$p" || echo "  [WARN] Patch $(basename "$p") already applied or needs manual rebase"
+done
+
+echo "[4/5] Appending TUN/TPROXY/PBR kernel config fragment..."
+KCFG=$(find "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets" -path "*96750GW*config*" -type f 2>/dev/null | head -n 1 || true)
+if [ -n "$KCFG" ]; then
+  cat "$ROOT_DIR/patches/05-kernel-netfilter-tproxy-tun.config.fragment" >> "$KCFG"
+  echo "  -> appended to $KCFG"
+fi
+
+echo "[5/5] Ready to build TY300 in release/src-rt-5.02axhnd.675x"
+echo "      Run: cd $SRC_DIR/release/src-rt-5.02axhnd.675x && make TY300"

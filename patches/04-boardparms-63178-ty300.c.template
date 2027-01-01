@@ -1,0 +1,31 @@
+/*
+ * Template entry for release/src-rt-5.02axhnd.675x/shared/opensource/boardparms/bcm963xx/boardparms_63178.c
+ *
+ * WARNING: DO NOT COMPILE FOR FLASHING UNTIL ALL TODO_FROM_DUMP VALUES ARE REPLACED
+ * WITH REAL VALUES EXTRACTED FROM SCTY TY-300 (HW V1.0.0 / FW V1.0.1).
+ */
+
+static bp_elem_t g_bcm96750_ty300[] = {
+    {bp_cpBoardId,               .u.cp = "TODO_FROM_DUMP_BOARD_ID"}, /* e.g. 96750... from CFE 'p' */
+    /* Reset & Mesh/WPS buttons (TODO_FROM_DUMP: verify GPIO numbers & BP_ACTIVE_LOW/HIGH) */
+    {bp_usGpioRestoreDefault,    .u.us = BP_GPIO_NONE}, /* TODO_FROM_DUMP_RESET_GPIO */
+    {bp_usGpioWpsButton,         .u.us = BP_GPIO_NONE}, /* TODO_FROM_DUMP_WPS_MESH_GPIO */
+
+    /* Front single multi-color status LED (TODO_FROM_DUMP: verify GPIO numbers & polarity) */
+    {bp_usGpioLedPower,          .u.us = BP_GPIO_NONE}, /* TODO_FROM_DUMP_LED_GREEN_OR_WHITE_GPIO */
+    {bp_usGpioLedPowerFail,      .u.us = BP_GPIO_NONE}, /* TODO_FROM_DUMP_LED_RED_GPIO */
+
+    /* Internal SF2 Switch + 5x integrated GPHYs (port_map = 0x1f for ports 0..4) */
+    {bp_ucPhyType0,              .u.uc = BP_ENET_INTERNAL_SWITCH},
+    {bp_usConfigType,            .u.us = BP_ENET_CONFIG_MMAP},
+    {bp_ulPortMap,               .u.ul = 0x1f}, /* 5 ports: 0,1,2,3,4 */
+
+    /* TODO_FROM_DUMP: verify which physical port (0..4) is WAN vs LAN1..LAN4 via ethswctl */
+    {bp_ulPhyId0,                .u.ul = 0x01 | PHY_INTEGRATED_VALID | PHY_INTERNAL},
+    {bp_ulPhyId1,                .u.ul = 0x02 | PHY_INTEGRATED_VALID | PHY_INTERNAL},
+    {bp_ulPhyId2,                .u.ul = 0x03 | PHY_INTEGRATED_VALID | PHY_INTERNAL},
+    {bp_ulPhyId3,                .u.ul = 0x04 | PHY_INTEGRATED_VALID | PHY_INTERNAL},
+    {bp_ulPhyId4,                .u.ul = 0x05 | PHY_INTEGRATED_VALID | PHY_INTERNAL},
+
+    {bp_last}
+};

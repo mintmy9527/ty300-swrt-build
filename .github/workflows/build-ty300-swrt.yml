@@ -1,0 +1,92 @@
+name: Build SCTY TY-300 SWRT (x86_64 Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      swrt_branch:
+        description: 'SWRT-dev/asuswrt-bcm branch'
+        required: false
+        default: 'master'
+        type: string
+      allow_todo_dryrun:
+        description: 'Allow pre-flight & compile dry-run with unresolved TODO_FROM_DUMP placeholders (DO NOT FLASH output)'
+        required: false
+        default: true
+        type: boolean
+      run_make:
+        description: 'Run make TY300 after pre-flight & patch apply'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build-ty300:
+    runs-on: ubuntu-24.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      TOOLCHAIN_BASE: /opt/toolchains
+      SRC_DIR: /__w/asuswrt-bcm
+    steps:
+      - name: Checkout TY-300 SWRT build scaffold
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install SWRT Broadcom x86_64 build dependencies (from SWRT-dev/swrt-docker-bcm)
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential asciidoc dos2unix libtool-bin cmake libproxy-dev \
+            uuid-dev liblzo2-dev autoconf automake bash bison bzip2 diffutils \
+            file flex m4 g++ gawk groff-base libncurses-dev libtool libslang2 \
+            make patch perl pkg-config shtool subversion tar texinfo zlib1g \
+            zlib1g-dev git gettext libexpat1-dev libssl-dev gperf unzip \
+            python-is-python3 libxml-parser-perl gcc-multilib libxml2-dev g++-multilib \
+            libncurses6 mtd-utils libvorbis-dev autopoint autogen sed \
+            intltool libglib2.0-dev xutils-dev lib32z1-dev lib32stdc++6 xsltproc \
+            libelf-dev:i386 libelf1t64:i386 libltdl-dev curl lzip patchelf \
+            bc rsync xxd binutils libz-dev python3 lib32gcc-s1 libc6-dev-i386 \
+            p7zip-full xmlto upx device-tree-compiler antlr3 wget lib32z1 \
+            binutils-dev lzma liblzma-dev lzma-dev sharutils gengetopt \
+            autoconf-archive libsysfs-dev zip python3-setuptools
+
+      - name: Install Broadcom HND toolchains (SWRT-dev/bcmhnd-toolchains)
+        run: |
+          sudo mkdir -p /opt/toolchains
+          sudo chown "$(id -u):$(id -g)" /opt/toolchains
+          git clone --depth=1 https://github.com/SWRT-dev/bcmhnd-toolchains.git /opt/toolchains
+          ls -la /opt/toolchains
+
+      - name: Clone SWRT-dev/asuswrt-bcm and run BCM43217 pre-flight + patch apply
+        env:
+          SWRT_BRANCH: ${{ github.event.inputs.swrt_branch }}
+        run: |
+          sudo mkdir -p /__w && sudo chown "$(id -u):$(id -g)" /__w
+          chmod +x docker/build_ty300.sh
+          mkdir -p artifacts
+          if [ "${{ github.event.inputs.allow_todo_dryrun }}" = "true" ]; then
+            ./docker/build_ty300.sh --allow-todo-dryrun 2>&1 | tee artifacts/preflight.log
+          else
+            ./docker/build_ty300.sh 2>&1 | tee artifacts/preflight.log
+          fi
+
+      - name: Build TY300 firmware (x86_64)
+        if: ${{ github.event.inputs.run_make == 'true' }}
+        run: |
+          set -o pipefail
+          export PATH="/opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin:/opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.24-binutils-2.25/usr/bin:/opt/toolchains/hndtools-armeabi-2013.11/bin:$PATH"
+          cd "$SRC_DIR/release/src-rt-5.02axhnd.675x"
+          make TY300 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/make_ty300.log"
+          find "$SRC_DIR/release/src-rt-5.02axhnd.675x/image" -type f \( -name '*.w' -o -name '*.trx' -o -name '*.pkgtb' \) -exec cp -v {} "$GITHUB_WORKSPACE/artifacts/" \; || true
+
+      - name: Upload pre-flight logs and firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ty300-swrt-build-artifacts
+          path: artifacts/
+          if-no-files-found: ignore

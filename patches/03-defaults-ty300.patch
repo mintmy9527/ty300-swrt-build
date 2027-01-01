@@ -1,0 +1,17 @@
+--- a/release/src/router/shared/defaults.c
++++ b/release/src/router/shared/defaults.c
+@@ -5920,6 +5920,16 @@
+ #elif defined(TY6201_RTK) || defined(TY6201_BCM)
+ 	{ "ty6201key", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++#elif defined(TY300)
++	/* SCTY TY-300: PCIe BCM43217 = 2.4G (802.11n only), Internal BCM6750 = 5G (802.11ax 80MHz max) */
++	{ "ty300key", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	/* TODO_FROM_DUMP: verify eth5/eth6 binding order for wl0 (2.4G) vs wl1 (5G) */
++	{ "wl0_nband", "2", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	{ "wl0_11ax", "0", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	{ "wl1_nband", "1", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	{ "wl1_11ax", "1", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	{ "wl1_bw_160", "0", CKN_STR_DEFAULT, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
++	/* TODO_FROM_DUMP: fill wan_ifname / lan_ifnames after port-by-port link test */
+ #elif defined(TY6202)
+ 	{ "ty6202key", "", CKN_STR64, CKN_TYPE_DEFAULT, CKN_ACC_LEVEL_DEFAULT, CKN_ENC_DEFAULT, 0 },
