@@ -31,9 +31,11 @@ clear_tproxy() {
   ip rule del fwmark "$FWMARK" table "$ROUTE_TABLE" 2>/dev/null || true
   ip route flush table "$ROUTE_TABLE" 2>/dev/null || true
   iptables -t mangle -D PREROUTING -j CLASH_TPROXY 2>/dev/null || true
+  iptables -t mangle -D PREROUTING -p tcp -m socket -j CLASH_DIVERT 2>/dev/null || true
+  iptables -t mangle -D PREROUTING -p udp -m socket -j CLASH_DIVERT 2>/dev/null || true
+  iptables -t mangle -D PREROUTING -j CLASH_DIVERT 2>/dev/null || true
   iptables -t mangle -F CLASH_TPROXY 2>/dev/null || true
   iptables -t mangle -X CLASH_TPROXY 2>/dev/null || true
-  iptables -t mangle -D PREROUTING -j CLASH_DIVERT 2>/dev/null || true
   iptables -t mangle -F CLASH_DIVERT 2>/dev/null || true
   iptables -t mangle -X CLASH_DIVERT 2>/dev/null || true
 }

@@ -167,7 +167,20 @@ if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/thfsplus.ko"
   [ -f "$TY300_FS/usr/networkmap/networkmap.oui.js" ] && printf '{}\n' > "$TY300_FS/usr/networkmap/networkmap.oui.js"
   # Lower jffsinit.sh minimum JFFS free space from 10 MiB to 3 MiB so TY-300's 8 MiB /data (/jffs) initializes Softcenter cleanly
-  [ -f "$TY300_FS/usr/sbin/jffsinit.sh" ] && sed -i 's/-gt 10240/-gt 3072/g' "$TY300_FS/usr/sbin/jffsinit.sh"
+  if [ -f "$TY300_FS/usr/sbin/jffsinit.sh" ]; then
+    sed -i 's/-gt 10240/-gt 3072/g' "$TY300_FS/usr/sbin/jffsinit.sh"
+    if ! grep -q "softcenter_module_clash_install" "$TY300_FS/usr/sbin/jffsinit.sh"; then
+      cat >> "$TY300_FS/usr/sbin/jffsinit.sh" << 'CLASH_REG_EOF'
+
+# Register built-in Clash (mihomo) module in SWRT Software Center
+dbus set softcenter_module_clash_install="1"
+dbus set softcenter_module_clash_name="clash"
+dbus set softcenter_module_clash_title="Clash (mihomo)"
+dbus set softcenter_module_clash_version="1.0.0"
+dbus set softcenter_module_clash_description="Built-in mihomo + Yacd-meta (TPROXY / Socket Match / TUN)"
+CLASH_REG_EOF
+    fi
+  fi
   find "$TY300_FS/www" -maxdepth 2 -type f -name '*.dict' ! -name 'EN.dict' ! -name 'CN.dict' ! -name 'TW.dict' -delete 2>/dev/null || true
 fi
 # === END TY300_OVERLAY_HOOK ===
