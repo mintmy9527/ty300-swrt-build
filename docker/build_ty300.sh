@@ -56,6 +56,13 @@ if [ ! -e "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300" ] && [ -
   sed -i 's/^BRCM_BOARD_ID=.*/BRCM_BOARD_ID="96750REF4"/' "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300"
   echo "  -> initialized targets/96750GW/96750GW.TY300 (BRCM_BOARD_ID=96750REF4)"
 fi
+for d in $(find release/src-rt-5.02axhnd.675x release/src -type d -name 'RT-AX58U' 2>/dev/null); do
+  dst="$(dirname "$d")/TY300"
+  if [ ! -e "$dst" ]; then
+    cp -a "$d" "$dst"
+    echo "  -> cloned model dir $dst from $d"
+  fi
+done
 for p in "$ROOT_DIR/patches/"*.patch; do
   echo "  -> applying $(basename "$p")"
   git apply --check "$p" && git apply "$p" || { echo "  [ERROR] Patch $(basename "$p") failed to apply"; exit 4; }
