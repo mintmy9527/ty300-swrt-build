@@ -149,12 +149,25 @@ if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
     "$TY300_FS/usr/sbin/ipsec" \
     "$TY300_FS/usr/lib/ipsec" \
     "$TY300_FS/usr/libexec/ipsec" \
+    "$TY300_FS/usr/sbin/charon-cmd" \
+    "$TY300_FS/usr/sbin/pki" \
+    "$TY300_FS/usr/sbin/swanctl" \
+    "$TY300_FS/usr/sbin/lighttpd-monitor" \
+    "$TY300_FS/usr/sbin/sambaclient" \
+    "$TY300_FS/usr/sbin/google_client" \
+    "$TY300_FS/usr/sbin/webdav_client" \
+    "$TY300_FS/usr/bin/ad" \
+    "$TY300_FS/usr/bin/afppasswd" \
+    "$TY300_FS/usr/bin/dbd" \
+    "$TY300_FS/usr/bin/uniconv" \
     "$TY300_FS/usr/sbin/openvpn" \
     "$TY300_FS/usr/bin/iperf3" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/tfat.ko" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/tntfs.ko" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/thfsplus.ko"
   [ -f "$TY300_FS/usr/networkmap/networkmap.oui.js" ] && printf '{}\n' > "$TY300_FS/usr/networkmap/networkmap.oui.js"
+  # Lower jffsinit.sh minimum JFFS free space from 10 MiB to 3 MiB so TY-300's 8 MiB /data (/jffs) initializes Softcenter cleanly
+  [ -f "$TY300_FS/usr/sbin/jffsinit.sh" ] && sed -i 's/-gt 10240/-gt 3072/g' "$TY300_FS/usr/sbin/jffsinit.sh"
   find "$TY300_FS/www" -maxdepth 2 -type f -name '*.dict' ! -name 'EN.dict' ! -name 'CN.dict' ! -name 'TW.dict' -delete 2>/dev/null || true
 fi
 # === END TY300_OVERLAY_HOOK ===
