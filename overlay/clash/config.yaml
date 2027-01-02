@@ -9,7 +9,7 @@ log-level: info
 ipv6: true
 routing-mark: 255
 external-controller: 0.0.0.0:9090
-external-ui: /rom/etc/clash/ui
+external-ui: ui
 secret: ""
 
 dns:

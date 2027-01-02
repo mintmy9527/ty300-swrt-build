@@ -15,7 +15,9 @@ FWMARK="1"
 ROUTE_TABLE="100"
 
 mkdir -p "$CLASH_DIR"
+ln -sfn "$UI_DIR" "$CLASH_DIR/ui"
 [ -f "$CLASH_CFG" ] || cp -f "$DEFAULT_CFG" "$CLASH_CFG"
+export SAFE_PATHS="/rom/etc/clash:/rom/etc/clash/ui:$CLASH_DIR"
 
 load_modules() {
   for mod in xt_TPROXY xt_socket tun nf_tproxy_core nf_tproxy_ipv4 nf_tproxy_ipv6; do
@@ -76,7 +78,7 @@ start_clash() {
   [ -z "$MODE" ] && MODE="tproxy"
 
   echo "[$(date)] Starting mihomo (mode=$MODE)..." > "$LOG_FILE"
-  "$CLASH_BIN" -d "$CLASH_DIR" -f "$CLASH_CFG" -ext-ui "$UI_DIR" >> "$LOG_FILE" 2>&1 &
+  SAFE_PATHS="/rom/etc/clash:/rom/etc/clash/ui:$CLASH_DIR" "$CLASH_BIN" -d "$CLASH_DIR" -f "$CLASH_CFG" -ext-ui "$CLASH_DIR/ui" >> "$LOG_FILE" 2>&1 &
   echo $! > "$PID_FILE"
   sleep 2
 
