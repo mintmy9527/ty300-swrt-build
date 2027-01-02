@@ -1,0 +1,39 @@
+# Default Clash (mihomo) configuration for SCTY TY-300 SWRT
+# Edit via SWRT Web UI (Module_clash.asp) or replace /jffs/clash/config.yaml
+mixed-port: 7890
+tproxy-port: 7893
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: true
+routing-mark: 255
+external-controller: 0.0.0.0:9090
+external-ui: /rom/etc/clash/ui
+secret: ""
+
+dns:
+  enable: true
+  ipv6: true
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+proxies:
+  - name: "DIRECT-NODE"
+    type: direct
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - DIRECT
+
+rules:
+  - MATCH,DIRECT

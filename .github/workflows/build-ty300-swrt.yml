@@ -79,6 +79,45 @@ jobs:
             ./docker/build_ty300.sh 2>&1 | tee artifacts/preflight.log
           fi
 
+      - name: Setup Go for building mihomo (Clash Meta)
+        if: ${{ github.event.inputs.run_make == 'true' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+
+      - name: Build Clash (mihomo ARMv7) + MetaCubeXD UI + stage TY-300 overlay
+        if: ${{ github.event.inputs.run_make == 'true' }}
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/ty300_overlay/{usr/bin,usr/sbin,etc/wlan,rom/etc/clash/ui,rom/etc/softcenter/webs,rom/etc/softcenter/scripts,rom/etc/softcenter/init.d,www}
+          sudo chown -R "$(id -u):$(id -g)" /opt/ty300_overlay
+
+          echo "=== [1/3] Building stripped mihomo (ARMv7, TPROXY + TUN, no gVisor) ==="
+          MIHOMO_TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | jq -r .tag_name)
+          echo "Latest mihomo tag: $MIHOMO_TAG"
+          git clone --depth=1 --branch "$MIHOMO_TAG" https://github.com/MetaCubeX/mihomo.git /tmp/mihomo
+          (cd /tmp/mihomo && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w -buildid=" -o /opt/ty300_overlay/usr/bin/mihomo .)
+          chmod 0755 /opt/ty300_overlay/usr/bin/mihomo
+          ls -lh /opt/ty300_overlay/usr/bin/mihomo
+          rm -rf /tmp/mihomo
+
+          echo "=== [2/3] Downloading MetaCubeXD Dashboard UI ==="
+          UI_URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/metacubexd/releases/latest | jq -r '.assets[] | select(.name=="compressed-dist.tgz") | .browser_download_url')
+          curl -fsSL "$UI_URL" -o /tmp/metacubexd.tgz
+          tar -xzf /tmp/metacubexd.tgz -C /opt/ty300_overlay/rom/etc/clash/ui/
+          rm -f /tmp/metacubexd.tgz
+          du -sh /opt/ty300_overlay/rom/etc/clash/ui/
+
+          echo "=== [3/3] Staging TY-300 RF .nvm + Clash scripts + SWRT Web UI (Module_clash.asp) ==="
+          cp -av overlay/etc/wlan/*.nvm overlay/etc/wlan/nvram_params /opt/ty300_overlay/etc/wlan/
+          install -m 0755 overlay/clash/clash_ctl.sh /opt/ty300_overlay/usr/sbin/clash_ctl.sh
+          install -m 0644 overlay/clash/config.yaml /opt/ty300_overlay/rom/etc/clash/config.yaml
+          install -m 0755 overlay/clash/clash_config.sh /opt/ty300_overlay/rom/etc/softcenter/scripts/clash_config.sh
+          install -m 0755 overlay/clash/S99clash.sh /opt/ty300_overlay/rom/etc/softcenter/init.d/S99clash.sh
+          install -m 0644 overlay/clash/Module_clash.asp /opt/ty300_overlay/rom/etc/softcenter/webs/Module_clash.asp
+          install -m 0644 overlay/clash/Module_clash.asp /opt/ty300_overlay/www/Module_clash.asp
+          du -sh /opt/ty300_overlay
+
       - name: Build TY300 firmware (x86_64)
         if: ${{ github.event.inputs.run_make == 'true' }}
         run: |

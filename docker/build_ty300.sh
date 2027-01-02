@@ -76,11 +76,24 @@ for p in "$ROOT_DIR/patches/"*.patch; do
   git apply --check "$p" && git apply "$p" || { echo "  [ERROR] Patch $(basename "$p") failed to apply"; exit 4; }
 done
 
-echo "[4/5] Injecting TY-300 RF calibration (.nvm) & appending TUN/TPROXY/PBR kernel config fragment..."
-if [ -d "$ROOT_DIR/overlay/etc/wlan" ]; then
-  mkdir -p "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW/fs.src/etc/wlan"
-  cp -av "$ROOT_DIR/overlay/etc/wlan/"*.nvm "$ROOT_DIR/overlay/etc/wlan/nvram_params" \
-    "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW/fs.src/etc/wlan/" 2>/dev/null || true
+echo "[4/5] Patching targets/buildFS for TY-300 overlay (RF .nvm + Clash + UI + <47MiB slimming) & appending kernel config..."
+BUILDFS="$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/buildFS"
+if [ -f "$BUILDFS" ] && ! grep -q "TY300_OVERLAY_HOOK" "$BUILDFS"; then
+  cat >> "$BUILDFS" << 'HOOK_EOF'
+
+# === TY300_OVERLAY_HOOK ===
+TY300_FS="$TARGETS_DIR/$ROOTFS"
+if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
+  echo "[TY300] Injecting TY-300 overlay (RF .nvm + mihomo + MetaCubeXD + Module_clash.asp) into $TY300_FS..."
+  cp -af /opt/ty300_overlay/* "$TY300_FS/"
+  ln -sf /usr/bin/mihomo "$TY300_FS/usr/bin/clash"
+  echo "[TY300] Trimming non-TY300 blobs (43684b0/c0, adsl_phy, extra dicts) to keep image < 47 MiB..."
+  rm -rf "$TY300_FS/rom/etc/wlan/dhd/43684b0" "$TY300_FS/rom/etc/wlan/dhd/43684c0" "$TY300_FS/rom/etc/adsl1"
+  find "$TY300_FS/www" -maxdepth 2 -type f -name '*.dict' ! -name 'EN.dict' ! -name 'CN.dict' ! -name 'TW.dict' -delete 2>/dev/null || true
+fi
+# === END TY300_OVERLAY_HOOK ===
+HOOK_EOF
+  echo "  -> installed TY300_OVERLAY_HOOK in targets/buildFS"
 fi
 KCFG=$(find "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets" -path "*96750GW*config*" -type f 2>/dev/null | head -n 1 || true)
 if [ -n "$KCFG" ]; then
