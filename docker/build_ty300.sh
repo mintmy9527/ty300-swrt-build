@@ -76,7 +76,12 @@ for p in "$ROOT_DIR/patches/"*.patch; do
   git apply --check "$p" && git apply "$p" || { echo "  [ERROR] Patch $(basename "$p") failed to apply"; exit 4; }
 done
 
-echo "[4/5] Appending TUN/TPROXY/PBR kernel config fragment..."
+echo "[4/5] Injecting TY-300 RF calibration (.nvm) & appending TUN/TPROXY/PBR kernel config fragment..."
+if [ -d "$ROOT_DIR/overlay/etc/wlan" ]; then
+  mkdir -p "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW/fs.src/etc/wlan"
+  cp -av "$ROOT_DIR/overlay/etc/wlan/"*.nvm "$ROOT_DIR/overlay/etc/wlan/nvram_params" \
+    "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW/fs.src/etc/wlan/" 2>/dev/null || true
+fi
 KCFG=$(find "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets" -path "*96750GW*config*" -type f 2>/dev/null | head -n 1 || true)
 if [ -n "$KCFG" ]; then
   cat "$ROOT_DIR/patches/05-kernel-netfilter-tproxy-tun.config.fragment" >> "$KCFG"

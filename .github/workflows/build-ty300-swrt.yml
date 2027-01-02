@@ -98,6 +98,9 @@ jobs:
           # Record built TPROXY / Socket Match / TUN modules
           find "$SRC_DIR/release/src-rt-5.02axhnd.675x" -name 'xt_TPROXY.ko' -o -name 'xt_socket.ko' -o -name 'tun.ko' -o -name 'wl.ko' 2>/dev/null | tee "$GITHUB_WORKSPACE/artifacts/built_key_modules.txt"
           find "$SRC_DIR/release/src-rt-5.02axhnd.675x/image" "$SRC_DIR/release/src-rt-5.02axhnd.675x/targets/96750GW" "$SRC_DIR/release/image" -maxdepth 2 -type f \( -name '*.w' -o -name '*.trx' -o -name '*.pkgtb' \) -exec cp -v {} "$GITHUB_WORKSPACE/artifacts/" \; 2>/dev/null || true
+          echo "=== Firmware Size & Slot Check (TY-300 dual-image slot = 47 MiB = 49283072 bytes) ==="
+          ls -lh "$GITHUB_WORKSPACE/artifacts/"*.w 2>/dev/null || true
+          sha256sum "$GITHUB_WORKSPACE/artifacts/"*.w 2>/dev/null | tee "$GITHUB_WORKSPACE/artifacts/SHA256SUMS.txt" || true
 
       - name: Upload pre-flight logs and firmware artifacts
         if: always()
