@@ -1,5 +1,5 @@
 diff --git a/release/src-rt/Makefile b/release/src-rt/Makefile
-index de1d8d6..3684ffa 100644
+index de1d8d6..515f6c7 100644
 --- a/release/src-rt/Makefile
 +++ b/release/src-rt/Makefile
 @@ -6345,6 +6345,17 @@ endif
@@ -18,5 +18,5 @@ index de1d8d6..3684ffa 100644
 +	$(MAKE) bin
 +
  Bluecave bluecave:
- 	$(call save_src_config, $@,_CFG)
+ 	$(call save_src_config, $@)
  	$(MAKE) bin

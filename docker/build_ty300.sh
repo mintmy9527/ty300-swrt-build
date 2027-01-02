@@ -58,7 +58,7 @@ if [ ! -e "release/src-rt-5.02axhnd.675x/targets/96750GW/96750GW.TY300" ] && [ -
 fi
 for p in "$ROOT_DIR/patches/"*.patch; do
   echo "  -> applying $(basename "$p")"
-  git apply --check "$p" && git apply "$p" || echo "  [WARN] Patch $(basename "$p") already applied or needs manual rebase"
+  git apply --check "$p" && git apply "$p" || { echo "  [ERROR] Patch $(basename "$p") failed to apply"; exit 4; }
 done
 
 echo "[4/5] Appending TUN/TPROXY/PBR kernel config fragment..."
