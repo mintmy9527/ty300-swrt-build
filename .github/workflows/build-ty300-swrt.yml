@@ -81,7 +81,8 @@ jobs:
           sudo ln -sf /bin/bash /bin/sh
           git config --global user.name "SWRT Builder"
           git config --global user.email "builder@swrt.local"
-          export PATH="/opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin:/opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.24-binutils-2.25/usr/bin:/opt/toolchains/hndtools-armeabi-2013.11/bin:$PATH"
+          export PATH="$PATH:/opt/toolchains/crosstools-arm-gcc-5.5-linux-4.1-glibc-2.26-binutils-2.28.1/usr/bin:/opt/toolchains/crosstools-arm-gcc-5.3-linux-4.1-glibc-2.24-binutils-2.25/usr/bin:/opt/toolchains/hndtools-armeabi-2013.11/bin"
+          export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig"
           cd "$SRC_DIR/release/src-rt-5.02axhnd.675x"
           # Ensure Clash TPROXY / Socket Match / TUN are enabled in 96750GW kernel defconfig
           for cfg in kernel/linux-4.1/config_base.6a.6750; do [ -f "$cfg" ] || continue;
