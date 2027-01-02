@@ -36,10 +36,11 @@ jobs:
           df -h
 
       - name: Install SWRT Broadcom x86_64 build dependencies (from SWRT-dev/swrt-docker-bcm)
+        timeout-minutes: 10
         run: |
           sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install -y --no-install-recommends \
             build-essential asciidoc dos2unix libtool-bin cmake libproxy-dev \
             uuid-dev liblzo2-dev autoconf automake bash bison bzip2 diffutils \
             file flex m4 g++ gawk groff-base libncurses-dev libtool libslang2 \
