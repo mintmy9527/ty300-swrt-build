@@ -87,8 +87,42 @@ if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
   echo "[TY300] Injecting TY-300 overlay (RF .nvm + mihomo + MetaCubeXD + Module_clash.asp) into $TY300_FS..."
   cp -af /opt/ty300_overlay/* "$TY300_FS/"
   ln -sf /usr/bin/mihomo "$TY300_FS/usr/bin/clash"
-  echo "[TY300] Trimming non-TY300 blobs (43684b0/c0, adsl_phy, extra dicts) to keep image < 47 MiB..."
-  rm -rf "$TY300_FS/rom/etc/wlan/dhd/43684b0" "$TY300_FS/rom/etc/wlan/dhd/43684c0" "$TY300_FS/rom/etc/adsl1"
+  echo "[TY300] Trimming unused non-TY300 USB/Samba/MediaSrv/Ookla/43684/ADSL/dict blobs to fit < 47 MiB..."
+  rm -rf \
+    "$TY300_FS/rom/etc/wlan/dhd/43684b0" \
+    "$TY300_FS/rom/etc/wlan/dhd/43684c0" \
+    "$TY300_FS/rom/etc/adsl1" \
+    "$TY300_FS/usr/sbin/samba_multicall" \
+    "$TY300_FS/usr/sbin/smbd" \
+    "$TY300_FS/usr/sbin/nmbd" \
+    "$TY300_FS/usr/sbin/smbpasswd" \
+    "$TY300_FS/usr/lib/libsmbclient.so"* \
+    "$TY300_FS/usr/sbin/ookla" \
+    "$TY300_FS/usr/sbin/minidlna" \
+    "$TY300_FS/usr/sbin/mt-daapd" \
+    "$TY300_FS/usr/lib/libavcodec.so"* \
+    "$TY300_FS/usr/lib/libavformat.so"* \
+    "$TY300_FS/usr/lib/libavutil.so"* \
+    "$TY300_FS/usr/sbin/fatfsck" \
+    "$TY300_FS/usr/sbin/mkfatfs" \
+    "$TY300_FS/usr/sbin/ntfsck" \
+    "$TY300_FS/usr/sbin/mkntfs" \
+    "$TY300_FS/usr/sbin/chkntfs" \
+    "$TY300_FS/usr/sbin/hfsck" \
+    "$TY300_FS/usr/sbin/mkhfs" \
+    "$TY300_FS/usr/sbin/afpd" \
+    "$TY300_FS/usr/sbin/cnid_dbd" \
+    "$TY300_FS/usr/sbin/cnid_metad" \
+    "$TY300_FS/usr/sbin/u2ec" \
+    "$TY300_FS/usr/sbin/lpd" \
+    "$TY300_FS/usr/sbin/vsftpd" \
+    "$TY300_FS/usr/sbin/usb_modeswitch" \
+    "$TY300_FS/usr/sbin/lighttpd" \
+    "$TY300_FS/usr/sbin/lighttpd-arpping" \
+    "$TY300_FS/usr/lib/libdb-4.8.so"* \
+    "$TY300_FS/lib/modules/4.1.52/kernel/fs/tfat.ko" \
+    "$TY300_FS/lib/modules/4.1.52/kernel/fs/tntfs.ko" \
+    "$TY300_FS/lib/modules/4.1.52/kernel/fs/thfsplus.ko"
   find "$TY300_FS/www" -maxdepth 2 -type f -name '*.dict' ! -name 'EN.dict' ! -name 'CN.dict' ! -name 'TW.dict' -delete 2>/dev/null || true
 fi
 # === END TY300_OVERLAY_HOOK ===

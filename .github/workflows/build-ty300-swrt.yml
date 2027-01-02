@@ -98,7 +98,9 @@ jobs:
           git clone --depth=1 --branch "$MIHOMO_TAG" https://github.com/MetaCubeX/mihomo.git /tmp/mihomo
           (cd /tmp/mihomo && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w -buildid=" -o /opt/ty300_overlay/usr/bin/mihomo .)
           chmod 0755 /opt/ty300_overlay/usr/bin/mihomo
-          ls -lh /opt/ty300_overlay/usr/bin/mihomo
+          echo "Raw mihomo size:" && ls -lh /opt/ty300_overlay/usr/bin/mihomo
+          upx --best --lzma /opt/ty300_overlay/usr/bin/mihomo || true
+          echo "UPX mihomo size:" && ls -lh /opt/ty300_overlay/usr/bin/mihomo
           rm -rf /tmp/mihomo
 
           echo "=== [2/3] Downloading MetaCubeXD Dashboard UI ==="
@@ -106,6 +108,8 @@ jobs:
           curl -fsSL "$UI_URL" -o /tmp/metacubexd.tgz
           tar -xzf /tmp/metacubexd.tgz -C /opt/ty300_overlay/rom/etc/clash/ui/
           rm -f /tmp/metacubexd.tgz
+          # Remove pre-compressed .gz/.br duplicates so SquashFS XZ compresses once (~0.7 MiB)
+          find /opt/ty300_overlay/rom/etc/clash/ui -type f \( -name '*.gz' -o -name '*.br' \) -delete
           du -sh /opt/ty300_overlay/rom/etc/clash/ui/
 
           echo "=== [3/3] Staging TY-300 RF .nvm + Clash scripts + SWRT Web UI (Module_clash.asp) ==="
