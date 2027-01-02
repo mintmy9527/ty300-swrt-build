@@ -121,7 +121,29 @@ if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
     "$TY300_FS/usr/sbin/lighttpd-arpping" \
     "$TY300_FS/usr/lib/libdb-4.8.so"* \
     "$TY300_FS/usr/lib/libgcrypt.so"* \
+    "$TY300_FS/usr/lib/libgpg-error.so"* \
+    "$TY300_FS/usr/lib/libasusnatnl.so"* \
+    "$TY300_FS/usr/lib/libshn_pctrl.so"* \
+    "$TY300_FS/usr/lib/libshn_utils.so"* \
+    "$TY300_FS/usr/lib/libatalk.so"* \
+    "$TY300_FS/usr/lib/libFLAC.so"* \
+    "$TY300_FS/usr/lib/libvorbis.so"* \
+    "$TY300_FS/usr/lib/libogg.so"* \
+    "$TY300_FS/usr/lib/libexif.so"* \
+    "$TY300_FS/usr/lib/libid3tag.so"* \
+    "$TY300_FS/usr/lib/libjpeg.so"* \
+    "$TY300_FS/usr/lib/libneon.so"* \
+    "$TY300_FS/usr/lib/libsmartsync_api.so"* \
+    "$TY300_FS/usr/sbin/dcd" \
     "$TY300_FS/usr/sbin/wred" \
+    "$TY300_FS/usr/sbin/fsck_hfs" \
+    "$TY300_FS/usr/sbin/newfs_hfs" \
+    "$TY300_FS/usr/sbin/e2fsck" \
+    "$TY300_FS/usr/sbin/mke2fs" \
+    "$TY300_FS/usr/sbin/tune2fs" \
+    "$TY300_FS/usr/sbin/resize2fs" \
+    "$TY300_FS/usr/sbin/fdisk" \
+    "$TY300_FS/usr/sbin/sqlite3" \
     "$TY300_FS/usr/bwdpi/rule.trf" \
     "$TY300_FS/usr/bwdpi/"*.db \
     "$TY300_FS/usr/sbin/ipsec" \

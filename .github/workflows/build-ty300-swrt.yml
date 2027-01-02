@@ -89,7 +89,7 @@ jobs:
         if: ${{ github.event.inputs.run_make == 'true' }}
         run: |
           set -euo pipefail
-          sudo mkdir -p /opt/ty300_overlay/{usr/bin,usr/sbin,etc/wlan,rom/etc/clash/ui,rom/etc/softcenter/webs,rom/etc/softcenter/scripts,rom/etc/softcenter/init.d,www}
+          sudo mkdir -p /opt/ty300_overlay/{usr/bin,usr/sbin,rom/etc/wlan/nvram,rom/etc/clash/ui,rom/etc/softcenter/webs,rom/etc/softcenter/scripts,rom/etc/softcenter/init.d,www}
           sudo chown -R "$(id -u):$(id -g)" /opt/ty300_overlay
 
           echo "=== [1/3] Building stripped mihomo (ARMv7, TPROXY + TUN, no gVisor) ==="
@@ -103,16 +103,18 @@ jobs:
           echo "UPX mihomo size:" && ls -lh /opt/ty300_overlay/usr/bin/mihomo
           rm -rf /tmp/mihomo
 
-          echo "=== [2/3] Downloading Yacd-meta Dashboard UI (lightweight Clash Meta UI, <1.5MB) ==="
+          echo "=== [2/3] Downloading Yacd-meta Dashboard UI (lightweight Clash Meta UI) ==="
           git clone --depth=1 --branch gh-pages https://github.com/MetaCubeX/Yacd-meta.git /tmp/yacd-meta
           rm -rf /tmp/yacd-meta/.git
           cp -af /tmp/yacd-meta/* /opt/ty300_overlay/rom/etc/clash/ui/
           rm -rf /tmp/yacd-meta
-          find /opt/ty300_overlay/rom/etc/clash/ui -type f \( -name '*.gz' -o -name '*.br' -o -name '*.map' \) -delete
+          # Remove pre-compressed dupes, sourcemaps, and duplicate 880KB twemoji woff2 fonts
+          find /opt/ty300_overlay/rom/etc/clash/ui -type f \( -name '*.gz' -o -name '*.br' -o -name '*.map' -o -name 'twemoji*.woff2' \) -delete
           du -sh /opt/ty300_overlay/rom/etc/clash/ui/
 
-          echo "=== [3/3] Staging TY-300 RF .nvm + Clash scripts + SWRT Web UI (Module_clash.asp) ==="
-          cp -av overlay/etc/wlan/*.nvm overlay/etc/wlan/nvram_params /opt/ty300_overlay/etc/wlan/
+          echo "=== [3/3] Staging TY-300 RF .nvm (into /rom/etc/wlan/nvram/) + Clash scripts + SWRT Web UI (Module_clash.asp) ==="
+          cp -av overlay/etc/wlan/*.nvm /opt/ty300_overlay/rom/etc/wlan/nvram/
+          cp -av overlay/etc/wlan/*.nvm overlay/etc/wlan/nvram_params /opt/ty300_overlay/rom/etc/wlan/
           install -m 0755 overlay/clash/clash_ctl.sh /opt/ty300_overlay/usr/sbin/clash_ctl.sh
           install -m 0644 overlay/clash/config.yaml /opt/ty300_overlay/rom/etc/clash/config.yaml
           install -m 0755 overlay/clash/clash_config.sh /opt/ty300_overlay/rom/etc/softcenter/scripts/clash_config.sh
