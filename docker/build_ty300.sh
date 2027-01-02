@@ -63,6 +63,14 @@ for d in $(find release/src-rt-5.02axhnd.675x release/src \( -type d -o -type l 
     echo "  -> cloned model path $dst from $d"
   fi
 done
+# Also clone lowercase rt-ax58u asset files (e.g. lltd.arm/icon.rt-ax58u.ico -> icon.ty300.ico)
+for f in $(find release/src/router/lltd.arm release/src/router/www/images -maxdepth 3 -name '*rt-ax58u*' -o -name '*RT-AX58U*' 2>/dev/null); do
+  dst="$(echo "$f" | sed 's/rt-ax58u/ty300/g; s/RT-AX58U/TY300/g')"
+  if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
+    cp -a "$f" "$dst"
+    echo "  -> cloned asset $dst from $f"
+  fi
+done
 for p in "$ROOT_DIR/patches/"*.patch; do
   echo "  -> applying $(basename "$p")"
   git apply --check "$p" && git apply "$p" || { echo "  [ERROR] Patch $(basename "$p") failed to apply"; exit 4; }
