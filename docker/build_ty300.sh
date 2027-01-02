@@ -120,9 +120,19 @@ if [ -d "/opt/ty300_overlay" ] && [ -d "$TY300_FS" ]; then
     "$TY300_FS/usr/sbin/lighttpd" \
     "$TY300_FS/usr/sbin/lighttpd-arpping" \
     "$TY300_FS/usr/lib/libdb-4.8.so"* \
+    "$TY300_FS/usr/lib/libgcrypt.so"* \
+    "$TY300_FS/usr/sbin/wred" \
+    "$TY300_FS/usr/bwdpi/rule.trf" \
+    "$TY300_FS/usr/bwdpi/"*.db \
+    "$TY300_FS/usr/sbin/ipsec" \
+    "$TY300_FS/usr/lib/ipsec" \
+    "$TY300_FS/usr/libexec/ipsec" \
+    "$TY300_FS/usr/sbin/openvpn" \
+    "$TY300_FS/usr/bin/iperf3" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/tfat.ko" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/tntfs.ko" \
     "$TY300_FS/lib/modules/4.1.52/kernel/fs/thfsplus.ko"
+  [ -f "$TY300_FS/usr/networkmap/networkmap.oui.js" ] && printf '{}\n' > "$TY300_FS/usr/networkmap/networkmap.oui.js"
   find "$TY300_FS/www" -maxdepth 2 -type f -name '*.dict' ! -name 'EN.dict' ! -name 'CN.dict' ! -name 'TW.dict' -delete 2>/dev/null || true
 fi
 # === END TY300_OVERLAY_HOOK ===

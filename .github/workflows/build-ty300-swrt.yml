@@ -103,13 +103,12 @@ jobs:
           echo "UPX mihomo size:" && ls -lh /opt/ty300_overlay/usr/bin/mihomo
           rm -rf /tmp/mihomo
 
-          echo "=== [2/3] Downloading MetaCubeXD Dashboard UI ==="
-          UI_URL=$(curl -fsSL https://api.github.com/repos/MetaCubeX/metacubexd/releases/latest | jq -r '.assets[] | select(.name=="compressed-dist.tgz") | .browser_download_url')
-          curl -fsSL "$UI_URL" -o /tmp/metacubexd.tgz
-          tar -xzf /tmp/metacubexd.tgz -C /opt/ty300_overlay/rom/etc/clash/ui/
-          rm -f /tmp/metacubexd.tgz
-          # Remove pre-compressed .gz/.br duplicates so SquashFS XZ compresses once (~0.7 MiB)
-          find /opt/ty300_overlay/rom/etc/clash/ui -type f \( -name '*.gz' -o -name '*.br' \) -delete
+          echo "=== [2/3] Downloading Yacd-meta Dashboard UI (lightweight Clash Meta UI, <1.5MB) ==="
+          git clone --depth=1 --branch gh-pages https://github.com/MetaCubeX/Yacd-meta.git /tmp/yacd-meta
+          rm -rf /tmp/yacd-meta/.git
+          cp -af /tmp/yacd-meta/* /opt/ty300_overlay/rom/etc/clash/ui/
+          rm -rf /tmp/yacd-meta
+          find /opt/ty300_overlay/rom/etc/clash/ui -type f \( -name '*.gz' -o -name '*.br' -o -name '*.map' \) -delete
           du -sh /opt/ty300_overlay/rom/etc/clash/ui/
 
           echo "=== [3/3] Staging TY-300 RF .nvm + Clash scripts + SWRT Web UI (Module_clash.asp) ==="
